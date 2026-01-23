@@ -9,5 +9,7 @@ module.exports = {
   cacheTtlSeconds: Number(process.env.CACHE_TTL_SECONDS) || 300,
   rateLimitWindowMs: Number(process.env.RATE_LIMIT_WINDOW_MS) || 60 * 1000,
   rateLimitMax: Number(process.env.RATE_LIMIT_MAX) || 60,
-  corsOrigin: process.env.CORS_ORIGIN || '*'
+  corsOrigin: process.env.CORS_ORIGIN
+    ? (process.env.CORS_ORIGIN.includes(',') ? process.env.CORS_ORIGIN.split(',') : process.env.CORS_ORIGIN)
+    : '*'
 };

@@ -112,7 +112,48 @@ async function getMeta() {
   }
 }
 
+/**
+ * Refresh the long-lived access token
+ * The token must be valid (not expired) for this to work.
+ * Returns { access_token, expires_in, token_type }
+ */
+async function refreshLongLivedToken() {
+  if (!config.accessToken) {
+    const e = new Error('Missing ACCESS_TOKEN in configuration');
+    e.status = 500;
+    throw e;
+  }
+
+  try {
+    const url = `https://graph.instagram.com/refresh_access_token`;
+    const response = await axios.get(url, {
+      params: {
+        grant_type: 'ig_refresh_token',
+        access_token: config.accessToken
+      },
+      timeout: 10000
+    });
+
+    // Update the in-memory config immediately so subsequent requests use the new token
+    if (response.data && response.data.access_token) {
+      config.accessToken = response.data.access_token;
+      logger.info('Instagram access token refreshed successfully in memory');
+    }
+
+    return response.data;
+  } catch (err) {
+    logger.error('Failed to refresh Instagram token', {
+      message: err.message,
+      body: err?.response?.data || null
+    });
+    const e = new Error(err?.response?.data?.error?.message || 'Failed to refresh access token');
+    e.status = err?.response?.status || 502;
+    throw e;
+  }
+}
+
 module.exports = {
   fetchLatestMedia,
-  getMeta
+  getMeta,
+  refreshLongLivedToken
 };

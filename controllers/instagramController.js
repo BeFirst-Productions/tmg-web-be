@@ -20,7 +20,21 @@ async function getMeta(req, res, next) {
   }
 }
 
+async function refreshToken(req, res, next) {
+  try {
+    const result = await instagramService.refreshLongLivedToken();
+    return res.json({
+      ok: true,
+      message: 'Token refreshed successfully. Please update your .env file with the new token to make it permanent across restarts.',
+      data: result
+    });
+  } catch (err) {
+    return next(err);
+  }
+}
+
 module.exports = {
   getLatestMedia,
-  getMeta
+  getMeta,
+  refreshToken
 };
